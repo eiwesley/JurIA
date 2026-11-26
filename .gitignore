@@ -65,6 +65,7 @@ db.sqlite3-wal
 db.sqlite3-shm
 staticfiles
 media/**/*
+lancedb
 
 # Flask stuff:
 instance/
