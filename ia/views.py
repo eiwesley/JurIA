@@ -1,14 +1,18 @@
+import time
 from collections.abc import Iterator
 
 from agno.agent import RunEvent, RunOutputEvent
+from django.contrib import messages
+from django.contrib.messages import constants
 from django.http import JsonResponse, StreamingHttpResponse
-from django.shortcuts import get_object_or_404, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.csrf import csrf_exempt
 
-from usuarios.models import Cliente
+from ia.agent_langchain import JurisprudenciaAI
+from usuarios.models import Cliente, Documentos
 
 from .agents import JuriAI
-from .models import ContextRag, Pergunta
+from .models import AnaliseJurisprudencia, ContextRag, Pergunta
 
 
 @csrf_exempt
@@ -64,3 +68,67 @@ def ver_referencias(request, id):
     return render(
         request, "ver_referencias.html", {"pergunta": pergunta, "contextos": contextos}
     )
+
+
+def analise_jurisprudencia(request, id):
+    documento = get_object_or_404(Documentos, id=id)
+    analise = AnaliseJurisprudencia.objects.filter(documento=documento).first()
+    return render(
+        request,
+        "analise_jurisprudencia.html",
+        {"documento": documento, "analise": analise},
+    )
+
+
+def processar_analise(request, id):
+    if request.method != "POST":
+        messages.add_message(request, constants.ERROR, "Método não permitido.")
+        return redirect("analise_jurisprudencia", id=id)
+
+    try:
+        documento = get_object_or_404(Documentos, id=id)
+        start_time = time.time()
+
+        agent = JurisprudenciaAI()
+        response = agent.run(documento.content)
+
+        processing_time = int(time.time() - start_time)
+
+        indice = response.indice_risco
+        if indice <= 30:
+            classificacao = "Baixo"
+        elif indice <= 60:
+            classificacao = "Médio"
+        elif indice <= 80:
+            classificacao = "Alto"
+        else:
+            classificacao = "Crítico"
+
+        analise, created = AnaliseJurisprudencia.objects.update_or_create(  # noqa: RUF059
+            documento=documento,
+            defaults={
+                "indice_risco": indice,
+                "classificacao": classificacao,
+                "erros_coerencia": response.erros_coerencia,
+                "riscos_juridicos": response.riscos_juridicos,
+                "problemas_formatacao": response.problemas_formatacao,
+                "red_flags": response.red_flags,
+                "tempo_processamento": processing_time,
+            },
+        )
+
+        if created:
+            messages.add_message(
+                request, constants.SUCCESS, "Análise realizada e salva com sucesso!"
+            )
+        else:
+            messages.add_message(
+                request, constants.SUCCESS, "Análise atualizada com sucesso!"
+            )
+
+        return redirect("analise_jurisprudencia", id=id)
+    except Exception as e:  # noqa: BLE001
+        messages.add_message(
+            request, constants.ERROR, f"Erro ao processar análise: {e!s}"
+        )
+        return redirect("analise_jurisprudencia", id=id)
