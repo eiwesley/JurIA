@@ -54,7 +54,7 @@ def login(request):
         user = authenticate(username=username, password=senha)
         if user is not None:
             auth.login(request, user)
-            return redirect("clientes")
+            return redirect("dashboard")
         else:
             messages.add_message(
                 request, constants.ERROR, "Usuário ou senha inválidos."

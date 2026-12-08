@@ -15,8 +15,8 @@
             <nav class="flex items-center gap-3 sm:gap-6" aria-label="Navegação principal">
                 <a href="#recursos" class="hidden text-sm font-medium text-slate-600 hover:text-slate-950 sm:inline">Recursos</a>
                 {% if user.is_authenticated %}
-                    <a href="{% url 'clientes' %}" class="rounded-full bg-slate-950 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700">
-                        Meus clientes
+                    <a href="{% url 'dashboard' %}" class="rounded-full bg-slate-950 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700">
+                        Dashboard
                     </a>
                 {% else %}
                     <a href="{% url 'login' %}" class="text-sm font-semibold text-slate-700 hover:text-slate-950">Entrar</a>
@@ -44,8 +44,8 @@
                     </p>
                     <div class="mt-9 flex flex-col gap-3 sm:flex-row">
                         {% if user.is_authenticated %}
-                            <a href="{% url 'clientes' %}" class="inline-flex items-center justify-center rounded-full bg-white px-6 py-3.5 text-sm font-semibold text-slate-950 transition hover:bg-indigo-100">
-                                Acessar meus clientes
+                            <a href="{% url 'dashboard' %}" class="inline-flex items-center justify-center rounded-full bg-white px-6 py-3.5 text-sm font-semibold text-slate-950 transition hover:bg-indigo-100">
+                                Acessar o dashboard
                             </a>
                         {% else %}
                             <a href="{% url 'cadastro' %}" class="inline-flex items-center justify-center rounded-full bg-white px-6 py-3.5 text-sm font-semibold text-slate-950 transition hover:bg-indigo-100">
@@ -141,8 +141,8 @@
                     <p class="mt-3 max-w-2xl text-indigo-100/80">Cadastre-se ou acesse sua conta para continuar no ambiente de trabalho.</p>
                 </div>
                 {% if user.is_authenticated %}
-                    <a href="{% url 'clientes' %}" class="shrink-0 rounded-full bg-white px-6 py-3 text-sm font-semibold text-indigo-950 transition hover:bg-indigo-100">
-                        Abrir clientes
+                    <a href="{% url 'dashboard' %}" class="shrink-0 rounded-full bg-white px-6 py-3 text-sm font-semibold text-indigo-950 transition hover:bg-indigo-100">
+                        Abrir dashboard
                     </a>
                 {% else %}
                     <a href="{% url 'cadastro' %}" class="shrink-0 rounded-full bg-white px-6 py-3 text-sm font-semibold text-indigo-950 transition hover:bg-indigo-100">
