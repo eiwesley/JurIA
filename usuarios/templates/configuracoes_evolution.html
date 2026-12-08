@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block "head" %}
+    <title>JurIA | Integrações</title>
+{% endblock "head" %}
+
+{% block "body" %}
+    <main class="min-h-screen bg-slate-50 text-slate-900">
+        <header class="border-b border-slate-200 bg-white">
+            <div class="mx-auto flex max-w-7xl items-center justify-between px-6 py-4 lg:px-10">
+                <a href="{% url 'dashboard' %}" class="flex items-center gap-3" aria-label="Voltar ao dashboard">
+                    <img src="{% static 'logo.webp' %}" alt="" class="h-9 w-auto" />
+                    <span class="text-lg font-semibold tracking-tight">JurIA</span>
+                </a>
+                <a href="{% url 'dashboard' %}" class="rounded-full border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100">
+                    Voltar ao dashboard
+                </a>
+            </div>
+        </header>
+
+        <div class="mx-auto max-w-3xl px-6 py-10 lg:px-10">
+            <div class="mb-8">
+                <p class="text-sm font-semibold uppercase tracking-[0.16em] text-indigo-700">Integrações</p>
+                <h1 class="mt-2 text-3xl font-semibold tracking-tight">Configuração da Evolution API</h1>
+                <p class="mt-3 text-slate-600">Conecte sua própria instância e personalize as informações usadas pela secretária virtual.</p>
+            </div>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="mb-5 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <form method="post" class="space-y-7 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+                {% csrf_token %}
+
+                <section class="space-y-5">
+                    <div>
+                        <h2 class="text-lg font-semibold">Conexão Evolution API</h2>
+                        <p class="mt-1 text-sm text-slate-500">As credenciais são particulares à sua conta e a chave é armazenada criptografada.</p>
+                    </div>
+
+                    <div>
+                        <label for="{{ form.evolution_base_url.id_for_label }}" class="mb-2 block text-sm font-medium text-slate-700">{{ form.evolution_base_url.label }}</label>
+                        {{ form.evolution_base_url }}
+                        {% if form.evolution_base_url.errors %}
+                            <p class="mt-2 text-sm text-red-600">{{ form.evolution_base_url.errors|join:", " }}</p>
+                        {% else %}
+                            <p class="mt-2 text-xs text-slate-500">Informe a URL raiz da sua instância, por exemplo: https://evolution.seudominio.com</p>
+                        {% endif %}
+                    </div>
+
+                    <div>
+                        <label for="{{ form.evolution_instance.id_for_label }}" class="mb-2 block text-sm font-medium text-slate-700">{{ form.evolution_instance.label }}</label>
+                        {{ form.evolution_instance }}
+                        {% if form.evolution_instance.errors %}
+                            <p class="mt-2 text-sm text-red-600">{{ form.evolution_instance.errors|join:", " }}</p>
+                        {% else %}
+                            <p class="mt-2 text-xs text-slate-500">Nome exato da instância cadastrada na sua Evolution API.</p>
+                        {% endif %}
+                    </div>
+
+                    <div>
+                        <label for="{{ form.evolution_api_key.id_for_label }}" class="mb-2 block text-sm font-medium text-slate-700">{{ form.evolution_api_key.label }}</label>
+                        {{ form.evolution_api_key }}
+                        {% if form.evolution_api_key.errors %}
+                            <p class="mt-2 text-sm text-red-600">{{ form.evolution_api_key.errors|join:", " }}</p>
+                        {% elif configuracao and configuracao.has_evolution_api_key %}
+                            <p class="mt-2 text-xs text-emerald-700">Chave configurada. Deixe em branco para manter a chave atual.</p>
+                        {% else %}
+                            <p class="mt-2 text-xs text-slate-500">A chave será criptografada antes de ser salva.</p>
+                        {% endif %}
+                    </div>
+                </section>
+
+                <hr class="border-slate-200" />
+
+                <section>
+                    <label for="{{ form.company_data.id_for_label }}" class="mb-2 block text-sm font-semibold text-slate-800">{{ form.company_data.label }}</label>
+                    {{ form.company_data }}
+                    {% if form.company_data.errors %}
+                        <p class="mt-2 text-sm text-red-600">{{ form.company_data.errors|join:", " }}</p>
+                    {% else %}
+                        <p class="mt-2 text-xs text-slate-500">Essas informações serão fornecidas como contexto para as respostas da secretária virtual.</p>
+                    {% endif %}
+                </section>
+
+                {% if webhook_url %}
+                    <section class="rounded-2xl border border-indigo-100 bg-indigo-50/60 p-5">
+                        <h2 class="font-semibold text-slate-900">URL do webhook</h2>
+                        <p class="mt-1 text-sm text-slate-600">Cadastre esta URL nas configurações de webhook da sua instância Evolution. Ela identifica sua conta e deve ser tratada como privada.</p>
+                        <input type="url"
+                               readonly
+                               value="{{ webhook_url }}"
+                               class="mt-4 w-full rounded-xl border border-indigo-100 bg-white px-4 py-3 text-sm text-slate-700 focus:outline-none" />
+                    </section>
+                {% else %}
+                    <p class="rounded-2xl bg-slate-50 p-4 text-sm text-slate-600">Após salvar, será gerada uma URL de webhook exclusiva para configurar na sua instância.</p>
+                {% endif %}
+
+                <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+                    <a href="{% url 'dashboard' %}" class="inline-flex items-center justify-center rounded-full border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">
+                        Cancelar
+                    </a>
+                    <button type="submit" class="inline-flex items-center justify-center rounded-full bg-indigo-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-indigo-700">
+                        Salvar configurações
+                    </button>
+                </div>
+            </form>
+        </div>
+    </main>
+{% endblock "body" %}

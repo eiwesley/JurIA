@@ -30,6 +30,7 @@ SECRET_KEY = "django-insecure-0zh$4b&7!7wc07)@16xe)n3!+a#1r*b4gnipjdk6yu@&tm_)dh
 DEBUG = True
 
 ALLOWED_HOSTS = []
+EVOLUTION_CONFIG_ENCRYPTION_KEY = os.getenv("EVOLUTION_CONFIG_ENCRYPTION_KEY", "")
 
 
 # Application definition

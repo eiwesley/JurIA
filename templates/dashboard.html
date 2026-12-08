@@ -15,6 +15,9 @@
                 </a>
                 <nav class="flex items-center gap-3 sm:gap-6" aria-label="Navegação principal">
                     <span class="hidden text-sm text-slate-500 sm:inline">Olá, {{ user.username }}</span>
+                    <a href="{% url 'configuracoes' %}" class="text-sm font-medium text-slate-600 hover:text-slate-950">
+                        Integrações
+                    </a>
                     <a href="{% url 'clientes' %}" class="rounded-full bg-slate-950 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700">
                         Clientes
                     </a>

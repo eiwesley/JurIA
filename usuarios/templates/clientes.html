@@ -16,10 +16,14 @@
                 <h1 class="text-3xl font-semibold tracking-tight">Clientes</h1>
                 <p class="text-slate-500 mt-1">Visão geral da sua base de clientes</p>
             </div>
-            <div class="flex gap-3">
+            <div class="flex flex-wrap gap-3">
                 <a href="{% url 'dashboard' %}"
                    class="bg-slate-100 text-slate-700 px-5 py-2.5 rounded-xl text-sm font-medium hover:bg-slate-200 transition-colors">
                     Visão geral
+                </a>
+                <a href="{% url 'configuracoes' %}"
+                   class="bg-slate-100 text-slate-700 px-5 py-2.5 rounded-xl text-sm font-medium hover:bg-slate-200 transition-colors">
+                    Integrações
                 </a>
                 <button onclick="abrirModal()"
                         class="bg-black text-white px-5 py-2.5 rounded-xl text-sm font-medium hover:opacity-90 transition-opacity">

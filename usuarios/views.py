@@ -8,7 +8,8 @@ from django.db.models import Q
 # Create your views here.
 from django.shortcuts import redirect, render, reverse
 
-from .models import Cliente, Documentos
+from .forms import ConfiguracaoAdvogadoForm
+from .models import Cliente, ConfiguracaoAdvogado, Documentos
 
 
 def cadastro(request):
@@ -60,6 +61,42 @@ def login(request):
                 request, constants.ERROR, "Usuário ou senha inválidos."
             )
             return redirect("login")
+
+
+@login_required
+def configuracoes(request):
+    configuracao = ConfiguracaoAdvogado.objects.filter(user=request.user).first()
+
+    if request.method == "POST":
+        form = ConfiguracaoAdvogadoForm(
+            request.POST, configuracao=configuracao
+        )
+        if form.is_valid():
+            configuracao = configuracao or ConfiguracaoAdvogado(user=request.user)
+            form.save(configuracao)
+            messages.add_message(
+                request, constants.SUCCESS, "Configurações salvas com sucesso."
+            )
+            return redirect("configuracoes")
+    else:
+        form = ConfiguracaoAdvogadoForm(configuracao=configuracao)
+
+    webhook_url = ""
+    if configuracao:
+        webhook_url = (
+            f"{request.build_absolute_uri(reverse('webhook_whatsapp'))}"
+            f"?token={configuracao.webhook_token}"
+        )
+
+    return render(
+        request,
+        "configuracoes_evolution.html",
+        {
+            "form": form,
+            "configuracao": configuracao,
+            "webhook_url": webhook_url,
+        },
+    )
 
 
 @login_required
