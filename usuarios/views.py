@@ -3,6 +3,7 @@ from django.contrib.auth import authenticate
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
 from django.contrib.messages import constants
+from django.db.models import Q
 
 # Create your views here.
 from django.shortcuts import redirect, render, reverse
@@ -64,8 +65,35 @@ def login(request):
 @login_required
 def clientes(request):
     if request.method == "GET":
-        clientes = Cliente.objects.filter(user=request.user)
-        return render(request, "clientes.html", {"clientes": clientes})
+        clientes_usuario = Cliente.objects.filter(user=request.user)
+        clientes = clientes_usuario
+        busca = request.GET.get("q", "").strip()
+        filtro_status = request.GET.get("status", "")
+
+        if busca:
+            clientes = clientes.filter(
+                Q(nome__icontains=busca) | Q(email__icontains=busca)
+            )
+
+        if filtro_status == "ativo":
+            clientes = clientes.filter(status=True)
+        elif filtro_status == "inativo":
+            clientes = clientes.filter(status=False)
+
+        return render(
+            request,
+            "clientes.html",
+            {
+                "clientes": clientes,
+                "busca": busca,
+                "filtro_status": filtro_status,
+                "total_clientes": clientes_usuario.count(),
+                "clientes_ativos": clientes_usuario.filter(status=True).count(),
+                "clientes_inativos": clientes_usuario.filter(status=False).count(),
+                "clientes_pf": clientes_usuario.filter(tipo="PF").count(),
+                "clientes_pj": clientes_usuario.filter(tipo="PJ").count(),
+            },
+        )
     elif request.method == "POST":
         nome = request.POST.get("nome")
         email = request.POST.get("email")

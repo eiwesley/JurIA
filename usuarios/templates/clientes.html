@@ -35,37 +35,55 @@
             {% endfor %}
         {% endif %}
 
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
             <div class="bg-white rounded-2xl p-6 shadow-sm">
                 <p class="text-xs text-slate-400">TOTAL</p>
-                <h2 class="text-3xl font-semibold mt-2">124</h2>
+                <h2 class="text-3xl font-semibold mt-2">{{ total_clientes }}</h2>
             </div>
             <div class="bg-white rounded-2xl p-6 shadow-sm">
-                <p class="text-xs text-slate-
-                    </tbody>
-                </table>400">ATIVOS</p>
-                <h2 class="text-3xl font-semibold mt-2">87</h2>
-            </div>
-            <div class="bg-white rounded-2xl p-6 shadow-sm">
-                <p class="text-xs text-slate-400">VIP</p>
-                <h2 class="text-3xl font-semibold mt-2">12</h2>
+                <p class="text-xs text-slate-400">ATIVOS</p>
+                <h2 class="text-3xl font-semibold mt-2">{{ clientes_ativos }}</h2>
             </div>
             <div class="bg-white rounded-2xl p-6 shadow-sm">
                 <p class="text-xs text-slate-400">INATIVOS</p>
-                <h2 class="text-3xl font-semibold mt-2">25</h2>
+                <h2 class="text-3xl font-semibold mt-2">{{ clientes_inativos }}</h2>
+            </div>
+            <div class="bg-white rounded-2xl p-6 shadow-sm">
+                <p class="text-xs text-slate-400">PESSOA FÍSICA</p>
+                <h2 class="text-3xl font-semibold mt-2">{{ clientes_pf }}</h2>
+            </div>
+            <div class="bg-white rounded-2xl p-6 shadow-sm">
+                <p class="text-xs text-slate-400">PESSOA JURÍDICA</p>
+                <h2 class="text-3xl font-semibold mt-2">{{ clientes_pj }}</h2>
             </div>
         </div>
         <div class="bg-white rounded-3xl shadow-sm">
-            <div class="flex flex-col md:flex-row gap-4 justify-between p-6 border-b border-slate-200">
-                <input class="border border-slate-200 rounded-xl px-4 py-2.5 text-sm w-full md:w-80 focus:ring-4 focus:ring-slate-100 outline-none"
-                       placeholder="Buscar cliente..." />
+            <form method="get"
+                  action="{% url 'clientes' %}"
+                  class="flex flex-col md:flex-row gap-4 justify-between p-6 border-b border-slate-200">
+                <input type="search"
+                       name="q"
+                       value="{{ busca }}"
+                       class="border border-slate-200 rounded-xl px-4 py-2.5 text-sm w-full md:w-80 focus:ring-4 focus:ring-slate-100 outline-none"
+                       placeholder="Buscar por nome ou e-mail..." />
                 <div class="flex gap-3">
-                    <select class="border border-slate-200 rounded-xl pl-4 pr-10 py-2.5 text-sm">
-                        <option>Ativo</option>
-                        <option>Inativo</option>
+                    <select name="status" class="border border-slate-200 rounded-xl pl-4 pr-10 py-2.5 text-sm">
+                        <option value="" {% if not filtro_status %}selected{% endif %}>Todos os status</option>
+                        <option value="ativo" {% if filtro_status == "ativo" %}selected{% endif %}>Ativos</option>
+                        <option value="inativo" {% if filtro_status == "inativo" %}selected{% endif %}>Inativos</option>
                     </select>
+                    <button type="submit"
+                            class="bg-slate-900 text-white px-4 py-2.5 rounded-xl text-sm font-medium">
+                        Filtrar
+                    </button>
+                    {% if busca or filtro_status %}
+                        <a href="{% url 'clientes' %}"
+                           class="border border-slate-200 text-slate-700 px-4 py-2.5 rounded-xl text-sm font-medium">
+                            Limpar
+                        </a>
+                    {% endif %}
                 </div>
-            </div>
+            </form>
             <div class="p-6">
                 <table class="w-full text-sm border-separate border-spacing-y-3">
                     <thead class="text-slate-400">
@@ -77,16 +95,28 @@
                         </tr>
                     </thead>
                     <tbody>
-                            {% for cliente in clientes %}
-                                <tr class="bg-[#f9fafc] rounded-xl">
-                                    <td class="p-4 font-medium"><a href="{% url "cliente" cliente.id %}">{{ cliente.nome }}</a></td>
-                                    <td class="text-center">{{ cliente.email }}</td>
-                                    <td class="text-center">{{ cliente.get_tipo_display }}</td>
-                                    <td class="text-center">
-                                        <span class="{% if cliente.status %} bg-emerald-100 text-emerald-70 {% else %} bg-red-100 text-red-70 {% endif %}0 px-3 py-1 rounded-full text-xs">{% if cliente.status %} Ativo {% else %} Inativo {% endif %}</span>
-                                    </td>
-                                </tr>
-                            {% endfor %}
+                        {% for cliente in clientes %}
+                            <tr class="bg-[#f9fafc] rounded-xl">
+                                <td class="p-4 font-medium"><a href="{% url 'cliente' cliente.id %}">{{ cliente.nome }}</a></td>
+                                <td class="text-center">{{ cliente.email }}</td>
+                                <td class="text-center">{{ cliente.get_tipo_display }}</td>
+                                <td class="text-center">
+                                    <span class="{% if cliente.status %}bg-emerald-100 text-emerald-700{% else %}bg-red-100 text-red-700{% endif %} px-3 py-1 rounded-full text-xs">
+                                        {% if cliente.status %}Ativo{% else %}Inativo{% endif %}
+                                    </span>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="4" class="p-8 text-center text-slate-500">
+                                    {% if busca or filtro_status %}
+                                        Nenhum cliente encontrado para os filtros informados.
+                                    {% else %}
+                                        Você ainda não cadastrou clientes.
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
                     </tbody>
                 </table>
             </div>
