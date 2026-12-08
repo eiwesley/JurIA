@@ -1,7 +1,9 @@
+import json
+import logging
 import time
 from collections.abc import Iterator
 
-from agno.agent import RunEvent, RunOutputEvent
+from agno.agent import RunEvent, RunOutput, RunOutputEvent
 from django.contrib import messages
 from django.contrib.messages import constants
 from django.http import JsonResponse, StreamingHttpResponse
@@ -11,8 +13,11 @@ from django.views.decorators.csrf import csrf_exempt
 from ia.agent_langchain import JurisprudenciaAI
 from usuarios.models import Cliente, Documentos
 
-from .agents import JuriAI
+from .agents import JuriAI, SecretariaAI
 from .models import AnaliseJurisprudencia, ContextRag, Pergunta
+from .wrapper_evolution_api import SendMessage
+
+logger = logging.getLogger(__name__)
 
 
 @csrf_exempt
@@ -132,3 +137,36 @@ def processar_analise(request, id):
             request, constants.ERROR, f"Erro ao processar análise: {e!s}"
         )
         return redirect("analise_jurisprudencia", id=id)
+
+
+@csrf_exempt
+def webhook_whatsapp(request):
+    try:
+        data = json.loads(request.body)
+    except json.JSONDecodeError:
+        logger.warning("Payload JSON inválido recebido no webhook WhatsApp.")
+        return JsonResponse(
+            {"error": "O corpo da requisição deve conter um JSON válido."},
+            status=400,
+        )
+
+    phone = data.get("data").get("key").get("remoteJid").split("@")[0]
+    message = data.get("data").get("message").get("extendedTextMessage").get("text")
+
+    agent = SecretariaAI.build_agent(session_id=phone)
+    response: RunOutput = agent.run(message)
+    response_text = str(response.content or "")
+    evolution_response = SendMessage().send_message(
+        "JurIA", {"number": phone, "text": response_text}
+    )
+    if not evolution_response.ok:
+        logger.error(
+            "Evolution API returned HTTP %s while sending a WhatsApp message.",
+            evolution_response.status_code,
+        )
+        return JsonResponse(
+            {"error": "Falha ao enviar a mensagem pela Evolution API."},
+            status=502,
+        )
+
+    return JsonResponse({"response": response_text})

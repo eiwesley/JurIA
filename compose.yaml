@@ -15,5 +15,31 @@ services:
       timeout: 5s
       retries: 5
 
+  evolution-api:
+    container_name: evolution_api
+    image: evoapicloud/evolution-api:v2.3.8
+    restart: always
+    ports:
+      - "8081:8080"
+    environment:
+      DATABASE_PROVIDER: postgresql
+      DATABASE_CONNECTION_URI: "postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-postgres}?schema=evolution_api"
+      DATABASE_SAVE_DATA_CHATS: "false"
+      DATABASE_SAVE_DATA_CONTACTS: "false"
+      DATABASE_SAVE_DATA_HISTORIC: "false"
+      DATABASE_SAVE_DATA_LABELS: "false"
+      CACHE_REDIS_ENABLED: "false"
+      CACHE_LOCAL_ENABLED: "true"
+      WEBSOCKET_ENABLED: "true"
+      CONFIG_SESSION_PHONE_VERSION: "2.3000.1033773198"
+    env_file:
+      - .env
+    volumes:
+      - evolution_instances:/evolution/instances
+    depends_on:
+      postgres:
+        condition: service_healthy
+
 volumes:
   postgres_data:
+  evolution_instances:
